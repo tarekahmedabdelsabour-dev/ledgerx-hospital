@@ -98,6 +98,9 @@ class InsuranceClaim(Document):
 	def register_payment(self, amount, mode_of_payment, reference_no=None, posting_date=None):
 		"""A payment from the insurer, spread over the claim's invoices oldest first."""
 		self.check_permission("write")
+		_row = frappe.db.get_value(self.doctype, self.name, ['status'], as_dict=True, for_update=True)  # row lock: a double click waits, then sees the result
+		for _k, _v in (_row or {}).items():
+			self.set(_k, _v)
 		frappe.has_permission("Insurance Claim", "write", self, throw=True)
 		if self.status == "Draft":
 			frappe.throw(_("Send the claim first"))

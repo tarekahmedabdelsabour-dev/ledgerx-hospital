@@ -71,6 +71,9 @@ class DoctorStatement(Document):
 	def create_payable(self):
 		"""A purchase invoice to the doctor's supplier account for the net amount."""
 		self.check_permission("write")
+		_row = frappe.db.get_value(self.doctype, self.name, ['status', 'purchase_invoice'], as_dict=True, for_update=True)  # row lock: a double click waits, then sees the result
+		for _k, _v in (_row or {}).items():
+			self.set(_k, _v)
 		frappe.has_permission("Doctor Statement", "write", self, throw=True)
 		if self.status != "Approved":
 			frappe.throw(_("Approve the statement first"))
@@ -98,6 +101,9 @@ class DoctorStatement(Document):
 	@frappe.whitelist(methods=["POST"])
 	def refresh_status(self):
 		self.check_permission("write")
+		_row = frappe.db.get_value(self.doctype, self.name, ['status', 'purchase_invoice'], as_dict=True, for_update=True)  # row lock: a double click waits, then sees the result
+		for _k, _v in (_row or {}).items():
+			self.set(_k, _v)
 		if self.status == "Approved" and self.purchase_invoice:
 			out = frappe.db.get_value("Purchase Invoice", self.purchase_invoice, ["docstatus", "outstanding_amount"], as_dict=1)
 			if out and out.docstatus == 1 and flt(out.outstanding_amount) <= 0.005:
@@ -107,6 +113,9 @@ class DoctorStatement(Document):
 	@frappe.whitelist(methods=["POST"])
 	def cancel_statement(self):
 		self.check_permission("write")
+		_row = frappe.db.get_value(self.doctype, self.name, ['status', 'purchase_invoice'], as_dict=True, for_update=True)  # row lock: a double click waits, then sees the result
+		for _k, _v in (_row or {}).items():
+			self.set(_k, _v)
 		frappe.has_permission("Doctor Statement", "write", self, throw=True)
 		if self.status == "Cancelled":
 			return self.status

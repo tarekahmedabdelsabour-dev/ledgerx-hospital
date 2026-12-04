@@ -53,5 +53,8 @@ class HospitalBill(Document):
 	@frappe.whitelist(methods=["POST"])
 	def receive_payment(self, amount, mode_of_payment, reference_no=None):
 		self.check_permission("write")
+		_row = frappe.db.get_value(self.doctype, self.name, ['status'], as_dict=True, for_update=True)  # row lock: a double click waits, then sees the result
+		for _k, _v in (_row or {}).items():
+			self.set(_k, _v)
 		frappe.has_permission("Hospital Bill", "write", self, throw=True)
 		return billing.receive_payment(self.name, amount, mode_of_payment, reference_no)
